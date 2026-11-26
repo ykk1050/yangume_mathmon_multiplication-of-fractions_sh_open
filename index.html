@@ -2003,12 +2003,160 @@
             100% { opacity: 0; }
         }
 
+        /* ---------- 보스 등장 연출 (약 3초) ----------
+           예고(그림자·땅울림) → 착지(슬로모션·검은 띠) → 충격파·흔들림 → 이름표·체력바 → 보스 음악.
+           연출 막이 무대를 덮고 있는 동안에는 기술 단추도 잠겨 있다. */
+        .boss-intro {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            display: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .battle-stage.is-intro .boss-intro { display: block; }
+        .boss-intro-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 12%;
+            background: #000;
+            transform: scaleY(0);
+            transition: transform 0.25s ease-out;
+        }
+        .boss-intro-bar.is-top { top: 0; transform-origin: top; }
+        .boss-intro-bar.is-bottom { bottom: 0; transform-origin: bottom; }
+        .battle-stage.intro-bars .boss-intro-bar { transform: scaleY(1); }
+        .boss-intro-shadow {
+            position: absolute;
+            width: 240px;
+            height: 36px;
+            margin: -18px 0 0 -120px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 70%);
+            opacity: 0;
+            transform: scale(0.1);
+        }
+        .battle-stage.intro-warn .boss-intro-shadow { animation: introShadow 1s ease-in forwards; }
+        .battle-stage.intro-land .boss-intro-shadow { opacity: 0.9; transform: scale(1); }
+        .boss-intro-ring {
+            position: absolute;
+            width: 160px;
+            height: 50px;
+            margin: -25px 0 0 -80px;
+            border-radius: 50%;
+            border: 5px solid rgba(255, 236, 180, 0.95);
+            box-shadow: 0 0 18px rgba(255, 200, 120, 0.9);
+            opacity: 0;
+        }
+        .battle-stage.intro-land .boss-intro-ring { animation: introRing 0.8s ease-out forwards; }
+        .boss-intro-title {
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            transform: translate(-50%, -50%);
+            width: max-content;
+            max-width: 92%;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .boss-intro-title .is-sub {
+            display: block;
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+            color: #fbd38d;
+        }
+        .boss-intro-title .is-main {
+            display: block;
+            font-size: 2.6rem;
+            font-weight: 900;
+            line-height: 1.15;
+            color: #fff;
+            text-shadow: 0 0 12px rgba(245, 101, 101, 0.9), 0 3px 0 #000;
+            overflow-wrap: anywhere;
+        }
+        .battle-stage.intro-title .boss-intro-title { animation: introTitle 1.2s ease-out forwards; }
+        .boss-intro-skip {
+            position: absolute;
+            right: 12px;
+            bottom: 1.5%;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: none;
+        }
+        .boss-intro.can-skip .boss-intro-skip { display: block; }
+
+        /* 예고: 보스는 아직 보이지 않고 그림자만 커지며 땅이 울린다. */
+        .battle-stage.intro-warn { animation: introRumble 0.12s linear infinite; }
+        .battle-stage.intro-warn .battle-figure.is-boss img { opacity: 0; }
+        /* 착지: 위에서 뚝 떨어진다. */
+        .battle-stage.intro-drop .battle-figure.is-boss img {
+            transform-origin: 50% 100%;
+            animation: introDrop 0.28s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+        }
+        /* 닿는 순간 납작해진 채 잠깐 느리게(슬로모션) 버틴 뒤 펴진다. */
+        .battle-stage.intro-land .battle-figure.is-boss img {
+            transform-origin: 50% 100%;
+            animation: introLand 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        /* 이름표와 체력바는 마지막에 나온다. */
+        .battle-side.is-right > .battle-name,
+        .battle-side.is-right > .battle-hp,
+        .battle-side.is-right > .battle-hp-text { transition: opacity 0.3s ease; }
+        .battle-stage.is-intro:not(.intro-name) .battle-side.is-right > .battle-name,
+        .battle-stage.is-intro:not(.intro-name) .battle-side.is-right > .battle-hp,
+        .battle-stage.is-intro:not(.intro-name) .battle-side.is-right > .battle-hp-text { opacity: 0; }
+        .battle-stage.is-intro .battle-hp-fill.is-boss { transition: width 0.8s ease-out; }
+
+        @keyframes introShadow {
+            0% { opacity: 0; transform: scale(0.1); }
+            100% { opacity: 0.85; transform: scale(1); }
+        }
+        @keyframes introRumble {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 1px); }
+            75% { transform: translate(2px, -1px); }
+        }
+        @keyframes introDrop {
+            0% { opacity: 1; transform: translateY(-160%) scale(0.9, 1.15); }
+            100% { opacity: 1; transform: translateY(0) scale(0.95, 1.08); }
+        }
+        @keyframes introLand {
+            0% { transform: scale(1.25, 0.7); }
+            45% { transform: scale(1.2, 0.76); }
+            75% { transform: scale(0.96, 1.05); }
+            100% { transform: scale(1, 1); }
+        }
+        @keyframes introRing {
+            0% { opacity: 1; transform: scale(0.3); }
+            100% { opacity: 0; transform: scale(3.4); }
+        }
+        @keyframes introTitle {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); letter-spacing: 0.3em; }
+            25% { opacity: 1; transform: translate(-50%, -50%) scale(1); letter-spacing: 0.04em; }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+        }
+        @media (max-width: 768px) {
+            .boss-intro-title .is-main { font-size: 1.8rem; }
+            .boss-intro-title .is-sub { font-size: 0.85rem; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .effect-sprite { animation: none; }
             .partner-aura { animation: none; }
             .effect-beam { animation-duration: 0.2s; }
             .battle-figure.is-charging { animation-duration: 0.3s; }
             .battle-stage.is-quaking { animation: none; }
+            .battle-stage.intro-warn { animation: none; }
+            .battle-stage.intro-drop .battle-figure.is-boss img,
+            .battle-stage.intro-land .battle-figure.is-boss img,
+            .battle-stage.intro-land .boss-intro-ring,
+            .battle-stage.intro-warn .boss-intro-shadow { animation: none; }
+            .boss-intro-bar { transition: none; }
+            .battle-stage.intro-title .boss-intro-title { animation-duration: 0.8s; }
             .capture-ball.is-thrown,
             .capture-ball-inner.is-shaking,
             .capture-ball-inner.is-bursting,
@@ -3392,6 +3540,14 @@
               <div class="battle-figure is-boss" id="battleBossFigure"></div>
             </div>
             <div class="battle-effect" id="battleEffect"></div>
+            <div class="boss-intro" id="bossIntro" aria-hidden="true">
+              <div class="boss-intro-shadow" id="bossIntroShadow"></div>
+              <div class="boss-intro-ring" id="bossIntroRing"></div>
+              <div class="boss-intro-bar is-top"></div>
+              <div class="boss-intro-bar is-bottom"></div>
+              <div class="boss-intro-title"><span class="is-sub" id="bossIntroSub"></span><span class="is-main" id="bossIntroName"></span></div>
+              <div class="boss-intro-skip">화면을 누르면 건너뛰기 ▶</div>
+            </div>
           </div>
 
           <div id="battleBuffs" class="battle-buffs"></div>
@@ -3573,7 +3729,7 @@
         </div>
       </div>
     </div>
-    <footer class="app-footer">Created by gamtudyssam using AI · 1.146 · <a href="credits.html" target="_blank" rel="noopener" style="color:inherit">출처와 라이선스</a></footer>
+    <footer class="app-footer">Created by gamtudyssam using AI · 1.147 · <a href="credits.html" target="_blank" rel="noopener" style="color:inherit">출처와 라이선스</a></footer>
   </div>
 
   <!-- Admin Login Modal -->
@@ -6814,8 +6970,138 @@
         battleLog(`⚔️ ${boss.name}이(가) 나타났다!`);
       }
       renderBattleSkills();
-      bgm.refresh();   // 월드 토벌전은 전용 곡으로 바뀐다
-      scheduleBattle(bossTurn, 900);
+      // 등장 연출이 끝나야 보스가 움직인다. 그동안 battle.busy라 기술 단추는 잠겨 있다.
+      playBossIntro(boss, () => scheduleBattle(bossTurn, 600));
+    }
+
+    // ===================== 보스 등장 연출 =====================
+    // 예고(그림자·땅울림) → 착지(슬로모션·검은 띠) → 충격파·흔들림 → 이름표·체력바 → 0.5초 정적 뒤 보스 음악.
+    // 한 번 본 보스는 화면을 눌러 건너뛸 수 있다. 본 보스는 이 기기에만 적어 둔다.
+    const BOSS_SEEN_KEY = 'mathmonBossSeen';
+    const BOSS_INTRO_STEPS = {
+      full: { cut: 1000, drop: 1000, land: 1280, music: 1500, title: 1500, name: 2100, end: 3000 },
+      reduced: { cut: 0, drop: -1, land: -1, music: 500, title: 0, name: 250, end: 1000 }
+    };
+    const INTRO_CLASSES = ['is-intro', 'intro-warn', 'intro-drop', 'intro-land', 'intro-bars', 'intro-title', 'intro-name'];
+    const bossLandSound = { audio: null };
+
+    function seenBosses() {
+      try {
+        const list = JSON.parse(localStorage.getItem(BOSS_SEEN_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (error) {
+        return [];   // 저장소를 못 쓰면 처음 보는 것으로 친다
+      }
+    }
+
+    function markBossSeen(id) {
+      const list = seenBosses();
+      if (list.includes(id)) return;
+      list.push(id);
+      try { localStorage.setItem(BOSS_SEEN_KEY, JSON.stringify(list)); } catch (error) { /* 다음에 다시 보면 된다 */ }
+    }
+
+    function playBossLandSound() {
+      if (!bgm.enabled) return;
+      try {
+        if (!bossLandSound.audio) bossLandSound.audio = new Audio('audio/boss-land.mp3');
+        const audio = bossLandSound.audio;
+        audio.volume = Math.min(1, bgm.volume * 1.8 + 0.1);
+        audio.currentTime = 0;
+        const played = audio.play();
+        if (played && played.catch) played.catch(() => {});
+      } catch (error) { /* 소리가 막혀도 연출은 이어진다 */ }
+    }
+
+    function clearBossIntro() {
+      const stage = document.getElementById('battleStage');
+      if (stage) stage.classList.remove(...INTRO_CLASSES);
+      const intro = document.getElementById('bossIntro');
+      if (intro) {
+        intro.onpointerdown = null;
+        intro.classList.remove('can-skip');
+      }
+    }
+
+    function playBossIntro(boss, onDone) {
+      const stage = document.getElementById('battleStage');
+      const intro = document.getElementById('bossIntro');
+      const run = battle.id;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const steps = reduced ? BOSS_INTRO_STEPS.reduced : BOSS_INTRO_STEPS.full;
+      const canSkip = seenBosses().includes(boss.id);
+      markBossSeen(boss.id);
+      let finished = false;
+      let musicBack = false;
+
+      clearBossIntro();
+      document.getElementById('bossIntroSub').textContent = boss.raid ? `월드 토벌전 · ${boss.title}` : boss.title;
+      document.getElementById('bossIntroName').textContent = boss.name;
+      intro.classList.toggle('can-skip', canSkip);
+
+      // 그림자와 충격파는 보스가 서는 발밑에 놓는다.
+      const stageBox = stage.getBoundingClientRect();
+      const figBox = document.getElementById('battleBossFigure').getBoundingClientRect();
+      const footX = figBox.left + figBox.width / 2 - stageBox.left;
+      const footY = figBox.bottom - stageBox.top - 8;
+      ['bossIntroShadow', 'bossIntroRing'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.left = `${footX}px`;
+        el.style.top = `${footY}px`;
+      });
+
+      // 체력바는 빈 채로 두었다가 이름표와 함께 차오른다.
+      const bossBar = document.getElementById('battleBossHp');
+      bossBar.style.transition = 'none';
+      bossBar.style.width = '0%';
+      void bossBar.offsetWidth;
+      bossBar.style.transition = '';
+
+      const alive = () => !finished && battle && battle.id === run;
+      const at = (ms, fn) => { if (ms >= 0) setTimeout(() => { if (alive()) fn(); }, ms); };
+      const musicOn = () => {
+        if (musicBack) return;
+        musicBack = true;
+        bgm.current = null;            // 같은 곡이어도 처음부터 다시 튼다
+        bgm.refresh();                 // 월드 토벌전은 전용 곡으로 바뀐다
+      };
+      const finish = () => {
+        if (!alive()) return;
+        finished = true;
+        clearBossIntro();
+        updateBattleBars();
+        musicOn();
+        onDone();
+      };
+
+      stage.classList.add('is-intro');
+      if (!reduced) stage.classList.add('intro-warn');
+      if (canSkip) {
+        intro.onpointerdown = event => { event.preventDefault(); finish(); };
+      }
+
+      at(steps.cut, () => { if (bgm.player) bgm.player.pause(); });
+      at(steps.drop, () => {
+        stage.classList.remove('intro-warn');
+        stage.classList.add('intro-drop', 'intro-bars');
+      });
+      at(steps.land, () => {
+        stage.classList.remove('intro-drop');
+        stage.classList.add('intro-land');
+        playBossLandSound();
+        flashStage();
+        shakeStage();
+      });
+      at(steps.music, musicOn);
+      at(steps.title, () => {
+        if (reduced) stage.classList.add('intro-bars');
+        stage.classList.add('intro-title');
+      });
+      at(steps.name, () => {
+        stage.classList.add('intro-name');
+        updateBattleBars();
+      });
+      at(steps.end, finish);
     }
 
     function updateBattleBars() {
@@ -6969,6 +7255,7 @@
         figure.getAnimations().forEach(animation => animation.cancel());
       });
 
+      clearBossIntro();
       const stage = document.getElementById('battleStage');
       if (stage) {
         stage.classList.remove('is-quaking', 'is-flashed', 'is-hurt');
